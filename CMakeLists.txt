@@ -1,7 +1,14 @@
 cmake_minimum_required(VERSION 3.30)
 
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    # iOS 15 introduced AUAudioUnit's MIDI 2.0 protocol property, which the
+    # AU3 wrapper reports. x86_64 must not be forced here: device builds are
+    # arm64-only, and the simulator picks its own slice.
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "15.0" CACHE STRING "Minimum iOS deployment version")
+else()
 set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Minimum MacOS deployment version")
 set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "Build architectures for MacOS" FORCE)
+endif()
 set(SE_LOCAL_BUILD FALSE CACHE BOOL "Execute extra build steps for developers machine")
 set(GMPI_SDK_FOLDER_OVERRIDE "" CACHE PATH "path of a local GMPI repo, or blank to fetch it automatically.")
 set(GMPI_UI_FOLDER_OVERRIDE "" CACHE PATH "path of a local GMPI UI repo, or blank to fetch it automatically.")
