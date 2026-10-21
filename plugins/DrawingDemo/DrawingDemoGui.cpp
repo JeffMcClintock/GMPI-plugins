@@ -105,6 +105,8 @@ public:
     // always pages, so there is a way out without touching the Page parameter.
     ReturnCode onPointerUp(Point point, int32_t flags) override
     {
+        inputHost->releaseCapture();
+
         const bool inFooter = point.y >= bounds.bottom - 18.0f;
 
         if (page() == pageDialogs && !inFooter && dialogs.onClick(point))
@@ -115,9 +117,11 @@ public:
         return ReturnCode::Handled;
     }
 
+    // Capture the pointer: SynthEdit's view delivers pointer-up only to the captured child.
     ReturnCode onPointerDown(Point point, int32_t flags) override
     {
-        return ReturnCode::Handled; // claim the gesture so onPointerUp arrives
+        inputHost->setCapture();
+        return ReturnCode::Handled;
     }
 
     // Host-driven context menu — the opposite direction to the dialogs page's
