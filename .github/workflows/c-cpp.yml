@@ -6,10 +6,6 @@ on:
   pull_request:
     branches: [ "main" ]
 
-#  Linux not working due to issue with VST3 SDK
-#          - name: Linux
-#            os: ubuntu-22.04
-
 jobs:
   build:
     name: ${{ matrix.name }}
@@ -23,8 +19,24 @@ jobs:
             os: macos-latest
           - name: Windows
             os: windows-latest
+          # ubuntu-24.04 on purpose: its glibc (2.39) is the oldest SynthEdit for Linux runs on.
+          - name: Linux
+            os: ubuntu-24.04
+            cmake-args: -G Ninja -DCMAKE_C_COMPILER=gcc-14 -DCMAKE_CXX_COMPILER=g++-14
     steps:
       - uses: actions/checkout@v4
+
+      # Wayland, X11, fonts and PipeWire: what the VST3, CLAP and standalone wrappers draw and play through.
+      - name: Install build dependencies (Linux)
+        if: ${{ matrix.name == 'Linux' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build g++-14 pkg-config \
+            libwayland-dev wayland-protocols libxkbcommon-dev libdecor-0-dev \
+            libx11-dev libxext-dev libdbus-1-dev \
+            libfreetype-dev libfontconfig1-dev libharfbuzz-dev libpng-dev \
+            libpipewire-0.3-dev libasound2-dev
 
       # This block can be removed once 15.1 is default (JUCE requires it when building on macOS 14)
       - name: Use latest Xcode on system (macOS)
@@ -44,6 +56,7 @@ jobs:
         run: >
           cmake -B ${{ steps.strings.outputs.build-output-dir }}
           -DCMAKE_BUILD_TYPE=Release
+          ${{ matrix.cmake-args }}
           -S ${{ github.workspace }}
 
       - name: Build
@@ -56,4 +69,6 @@ jobs:
           name: ${{ matrix.name}}_Plugins
           path: |
             **/*.gmpi
+            **/*.gmpi.xml
             **/*.vst3
+            **/*.clap

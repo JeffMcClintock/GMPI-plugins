@@ -39,3 +39,13 @@ if(${CMAKE_CXX_COMPILER_ID} STREQUAL MSVC)
 endif()
 
 set_target_properties(${PROJECT_NAME} PROPERTIES SUFFIX .sem)
+
+if(UNIX AND NOT APPLE)
+  # Linux: AGain.sem (not libAGain.sem), with its XML beside it where the scanner looks.
+  set_target_properties(${PROJECT_NAME} PROPERTIES PREFIX "")
+  add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+      "${CMAKE_CURRENT_SOURCE_DIR}/${PROJECT_NAME}.xml"
+      "$<TARGET_FILE:${PROJECT_NAME}>.xml"
+    VERBATIM)
+endif()
