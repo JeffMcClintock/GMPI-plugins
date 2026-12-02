@@ -14,6 +14,10 @@ cmake ..
 cmake --build .
 ```
 
+## Using your modules on macOS and Linux
+
+A module built only on Windows works in SynthEdit on Windows, but SynthEdit's export log marks it "Windows only" and the macOS plugin is exported without it. To export for every platform, the module must be built for each one and installed as a universal bundle. [Porting modules to macOS and Linux](https://synthedit.com/guides/porting-modules/) on the SynthEdit site explains how; `plugins/Gain_with_resource_xml` here is the example it refers to.
+
 ## Linux
 
 ### Building
