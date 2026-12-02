@@ -16,3 +16,6 @@ gmpi_plugin(
         ${PROJECT_NAME}.cpp
         resource.h
  )
+
+# macOS: ship the XML in the bundle's Resources folder, where SynthEdit reads it.
+set_source_files_properties(${PROJECT_NAME}.xml PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
